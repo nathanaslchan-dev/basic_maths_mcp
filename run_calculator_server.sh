@@ -1,11 +1,12 @@
-#!/bin/bash
+#!/bin/sh
 
-# Paths to define
-VENV_PATH="./venv"
 SERVER_PATH="./calculator_server.py"
 
-# Activate the virtual environment
-source "$VENV_PATH/bin/activate"
+if [ -x "./venv/bin/python" ]; then
+	PYTHON_BIN="./venv/bin/python"
+else
+	echo "No virtual environment found. Run ./setup_venv.sh first." >&2
+	exit 1
+fi
 
-# Run the server
-python "$SERVER_PATH"
+exec "$PYTHON_BIN" "$SERVER_PATH" "$@"

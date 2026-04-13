@@ -1,0 +1,13 @@
+services:
+  calculator-mcp-server:
+    build:
+      context: .
+    container_name: calculator-mcp-server
+    environment:
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-sse}
+      MCP_HOST: ${MCP_HOST:-0.0.0.0}
+      MCP_PORT: ${MCP_PORT:-9000}
+    command: ["python", "calculator_server.py"]
+    ports:
+      - "${MCP_PORT:-9000}:${MCP_PORT:-9000}"
+    restart: unless-stopped

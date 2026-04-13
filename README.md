@@ -33,18 +33,21 @@ The Mathematical Calculator MCP Server provides the following tools:
 ### Installation Steps
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/huhabla/calculator-mcp-server.git
    cd calculator-mcp-server
    ```
 
 2. (Option 1) Setup with the provided script:
+
    ```bash
    chmod +x setup_venv.sh
    ./setup_venv.sh
    ```
 
    (Option 2) Or manually set up the virtual environment:
+
    ```bash
    python3 -m venv venv
    source venv/bin/activate
@@ -52,9 +55,34 @@ The Mathematical Calculator MCP Server provides the following tools:
    ```
 
 3. Run doc-tests to verify everything works:
+
    ```bash
    bash run_doctests.sh
    ```
+
+4. Start the server over SSE:
+
+```bash
+./run_calculator_server.sh --transport sse --host 0.0.0.0 --port 9000
+```
+
+Use a different port if needed:
+
+```bash
+./run_calculator_server.sh --port 9000
+```
+
+Start the server over streamable HTTP:
+
+```bash
+./run_calculator_server.sh --transport streamable-http --host 0.0.0.0 --port 9000
+```
+
+The MCP endpoint for streamable HTTP is:
+
+```text
+http://127.0.0.1:9000/mcp
+```
 
 ## Integration with Claude Desktop
 
@@ -84,18 +112,20 @@ Add the following to the `mcpServers` section:
 }
 ```
 
-**Note**: The `--stdio` flag is required for proper integration with Claude Desktop. The `--` separates uvx arguments from the calculator server arguments.
+**Note**: The `--stdio` flag is still available for Claude Desktop compatibility. The local server defaults to SSE. The `--` separates uvx arguments from the calculator server arguments.
 
 ### Method 2: Install with FastMCP
 
 1. Make sure you have uv installed ([Installation Guide](https://github.com/astral-sh/uv))
 
 2. Install the MCP server in Claude Desktop:
+
    ```bash
    fastmcp install calculator_server.py
    ```
 
    Or with a custom name:
+
    ```bash
    fastmcp install calculator_server.py --name "Math Calculator"
    ```
@@ -107,36 +137,43 @@ Add the following to the `mcpServers` section:
 After integrating with Claude Desktop, you can ask Claude to perform various mathematical operations. Here are some examples:
 
 ### Basic Calculations
+
 ```
 Can you calculate 3.5^2 * sin(pi/4)?
 ```
 
 ### Solving Equations
+
 ```
 Solve the following equation: x^2 - 5x + 6 = 0
 ```
 
 ### Calculating Derivatives
+
 ```
 What's the derivative of sin(x^2) with respect to x?
 ```
 
 ### Computing Integrals
+
 ```
 Calculate the integral of x^2 * e^x
 ```
 
 ### Statistical Analysis
+
 ```
 Find the mean, median, mode, and standard deviation of this dataset: [23, 45, 12, 67, 34, 23, 18, 95, 41, 23]
 ```
 
 ### Linear Regression
+
 ```
 Perform a linear regression on these points: (1,2), (2,3.5), (3,5.1), (4,6.5), (5,8.2)
 ```
 
 ### Matrix Operations
+
 ```
 Multiply these two matrices:
 [1, 2, 3]
@@ -154,6 +191,7 @@ and
 ### Testing
 
 Run the comprehensive doctest suite:
+
 ```bash
 bash run_doctests.sh
 ```
@@ -161,11 +199,50 @@ bash run_doctests.sh
 ### Interactive Development Mode
 
 For development and debugging, you can use the FastMCP development mode:
+
 ```bash
 fastmcp dev calculator_server.py
 ```
 
 This will start a local web interface where you can test all tools interactively.
+
+## Docker
+
+Run the server with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+To choose a different transport, host, or port, set `MCP_TRANSPORT`, `MCP_HOST`, and `MCP_PORT` when starting Compose:
+
+```bash
+MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=9000 docker compose up --build
+```
+
+The container reads its startup settings from environment variables and then runs `python calculator_server.py`.
+
+Common examples:
+
+```bash
+MCP_TRANSPORT=sse MCP_HOST=0.0.0.0 MCP_PORT=9000 docker compose up --build
+MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=9000 docker compose up --build
+```
+
+## Transport
+
+- Default local transport: `sse`
+- Alternative HTTP transport: `streamable-http` at `/mcp`
+- Claude Desktop compatibility transport: `stdio`
+
+Examples:
+
+```bash
+MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=9000 python calculator_server.py
+python calculator_server.py --transport sse --host 0.0.0.0 --port 9000
+python calculator_server.py --transport streamable-http --host 0.0.0.0 --port 9000
+python calculator_server.py --transport stdio
+```
 
 ## License
 

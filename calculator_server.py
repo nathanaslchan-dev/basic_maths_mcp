@@ -1,25 +1,29 @@
 from mcp.server.fastmcp import FastMCP
 import argparse
 import math
+import os
 import numpy as np
 from scipy import stats
-from sympy import symbols, solve, sympify, diff, integrate, oo, Sum
+from sympy import symbols, solve, sympify, diff, oo, Sum
 from typing import List, Tuple
 import matplotlib.pyplot as plt
 import sympy as sp
-import numpy as np
-import matplotlib.pyplot as plt
 from sympy import integrate as sympy_integrate
+
+DEFAULT_TRANSPORT = os.getenv("MCP_TRANSPORT", "sse")
+DEFAULT_HOST = os.getenv("MCP_HOST", "0.0.0.0")
+DEFAULT_PORT = int(os.getenv("MCP_PORT", "9000"))
 
 # Create MCP Server
 app = FastMCP(
-    title="Mathematical Calculator",
-    description="A server for complex mathematical calculations",
-    version="1.0.0",
+    name="Mathematical Calculator",
+    instructions="A server for complex mathematical calculations",
     dependencies=["numpy", "scipy", "sympy", "matplotlib"],
+    host=DEFAULT_HOST,
+    port=DEFAULT_PORT
 )
 
-TRANSPORT = "sse"
+TRANSPORT = DEFAULT_TRANSPORT
 
 ALLOW_FUNCTION = {
     "math": math,
@@ -748,11 +752,37 @@ def factorize(expression: str) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description="Mathematical Calculator MCP Server")
-    parser.add_argument("--stdio", action="store_true", help="Use STDIO transport instead of SSE")
+    parser.add_argument(
+        "--transport",
+        choices=("sse", "stdio", "streamable-http"),
+        default=TRANSPORT,
+        help="Transport to use when running the server",
+    )
+    parser.add_argument(
+        "--host",
+        default=DEFAULT_HOST,
+        help="Host interface to bind when using SSE or streamable-http",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=DEFAULT_PORT,
+        help="Port to bind when using SSE or streamable-http",
+    )
     args = parser.parse_args()
-    
-    transport = "stdio" if args.stdio else TRANSPORT
-    app.run(transport=transport)
+
+    transport = args.transport
+    print("Starting Mathematical Calculator MCP Server")
+    print(f"Transport: {transport}")
+
+    if transport in ("sse", "streamable-http"):
+        app.settings.host = args.host
+        app.settings.port = args.port
+        print(f"Listening on {args.host}:{args.port}")
+        app.run(transport=transport)
+    else:
+        print("Using stdio (standard input/output)")
+        app.run(transport="stdio")
 
 if __name__ == "__main__":
     main()
